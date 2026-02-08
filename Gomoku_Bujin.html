@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋 - 汪步紧作品</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景粒子效果 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+            max-width: 950px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .lang-selector {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lang-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid #e0e0e0;
+            background: white;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lang-btn:hover {
+            border-color: #667eea;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .lang-btn .current-lang {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .lang-dropdown {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            display: none;
+            z-index: 1000;
+            min-width: 220px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .lang-dropdown.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .lang-option {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .lang-option:hover {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .lang-option.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .lang-flag {
+            font-size: 24px;
+            width: 32px;
+            text-align: center;
+        }
+
+        .lang-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .author {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-top: 5px;
+            font-weight: 300;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            line-height: 1.8;
+            color: #2c3e50;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .control-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        select {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-sound {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .status {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 修改棋盘容器为正方形 */
+        .board-wrapper {
+            position: relative;
+            background: linear-gradient(135deg, #8b6f47 0%, #6b5635 100%);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.5),
+                0 15px 30px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -5px 15px rgba(0, 0, 0, 0.4);
+            /* 移除梯形效果，改为正方形 */
+            transform: none;
+            transform-style: flat;
+        }
+
+        .board-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(90deg, 
+                    rgba(139, 111, 71, 0.3) 0px, 
+                    rgba(139, 111, 71, 0.3) 1px, 
+                    transparent 1px, 
+                    transparent 3px),
+                repeating-linear-gradient(0deg, 
+                    rgba(139, 111, 71, 0.3) 0px, 
+                    rgba(139, 111, 71, 0.3) 1px, 
+                    transparent 1px, 
+                    transparent 3px);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        .board-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .board-coordinates {
+            position: relative;
+        }
+
+        .coord-labels-top,
+        .coord-labels-left {
+            position: absolute;
+            display: flex;
+            font-size: 11px;
+            font-weight: 600;
+            color: #5a4a3a;
+            font-family: 'Courier New', monospace;
+        }
+
+        .coord-labels-top {
+            top: -18px;
+            left: 20px;
+            gap: 0;
+        }
+
+        .coord-labels-left {
+            left: -18px;
+            top: 20px;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .coord-label {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #board {
+            display: grid;
+            gap: 0;
+            background: 
+                linear-gradient(135deg, 
+                    rgba(218, 165, 32, 0.1) 0%, 
+                    transparent 50%, 
+                    rgba(139, 115, 85, 0.2) 100%),
+                linear-gradient(to bottom, #f5deb3 0%, #daa520 100%);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 
+                inset 0 5px 15px rgba(0, 0, 0, 0.3),
+                inset 0 -2px 8px rgba(255, 255, 255, 0.2),
+                0 2px 0 rgba(255, 255, 255, 0.3);
+            position: relative;
+            /* 移除3D效果 */
+            transform: none;
+        }
+
+        #board::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(139, 115, 85, 0.05) 2px,
+                    rgba(139, 115, 85, 0.05) 4px
+                );
+            pointer-events: none;
+            border-radius: 15px;
+        }
+
+        .cell {
+            width: 38px;
+            height: 38px;
+            background: 
+                radial-gradient(circle at 30% 30%, 
+                    rgba(255, 255, 255, 0.3), 
+                    transparent 60%),
+                linear-gradient(135deg, #f5deb3 0%, #e8d4a0 100%);
+            border: 1px solid rgba(139, 115, 85, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.2s;
+            box-shadow: 
+                inset 1px 1px 2px rgba(255, 255, 255, 0.3),
+                inset -1px -1px 2px rgba(139, 115, 85, 0.2);
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, rgba(60, 60, 60, 0.4), transparent);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s;
+            box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell:hover:not(.occupied)::before {
+            opacity: 1;
+        }
+
+        .cell:hover:not(.occupied) {
+            background: 
+                radial-gradient(circle at 30% 30%, 
+                    rgba(255, 255, 255, 0.5), 
+                    transparent 60%),
+                linear-gradient(135deg, #fff8dc 0%, #f0e68c 100%);
+            /* 移除3D效果 */
+            transform: scale(1.05);
+            box-shadow: 
+                inset 1px 1px 3px rgba(255, 255, 255, 0.5),
+                inset -1px -1px 2px rgba(139, 115, 85, 0.3),
+                0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell.occupied {
+            cursor: not-allowed;
+        }
+
+        .stone {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            position: absolute;
+            animation: placeStone 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            /* 移除3D效果 */
+            transform-style: flat;
+        }
+
+        @keyframes placeStone {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.15) rotate(180deg);
+            }
+            100% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        .stone.black {
+            background: 
+                radial-gradient(circle at 28% 28%, 
+                    rgba(100, 100, 100, 0.8) 0%, 
+                    rgba(50, 50, 50, 0.9) 30%,
+                    #000 60%,
+                    #000 100%);
+            box-shadow: 
+                0 8px 20px rgba(0, 0, 0, 0.7),
+                0 4px 10px rgba(0, 0, 0, 0.5),
+                inset -3px -3px 8px rgba(0, 0, 0, 0.8),
+                inset 4px 4px 8px rgba(255, 255, 255, 0.15),
+                inset -1px -1px 3px rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .stone.black::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 40%;
+            height: 40%;
+            background: radial-gradient(circle, 
+                rgba(255, 255, 255, 0.3) 0%, 
+                transparent 60%);
+            border-radius: 50%;
+            filter: blur(2px);
+        }
+
+        /* 最后一步标记 */
+        .stone.last-move::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: #ff4444;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 68, 68, 0.8);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1.3);
+            }
+        }
+
+        .stone.white {
+            background: 
+                radial-gradient(circle at 28% 28%, 
+                    #ffffff 0%, 
+                    #f5f5f5 30%,
+                    #e8e8e8 60%,
+                    #d0d0d0 100%);
+            box-shadow: 
+                0 8px 20px rgba(0, 0, 0, 0.4),
+                0 4px 10px rgba(0, 0, 0, 0.3),
+                inset -3px -3px 8px rgba(0, 0, 0, 0.2),
+                inset 4px 4px 8px rgba(255, 255, 255, 1),
+                inset -1px -1px 3px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        .stone.white::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 45%;
+            height: 45%;
+            background: radial-gradient(circle, 
+                rgba(255, 255, 255, 0.9) 0%, 
+                transparent 70%);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        .stone.winning {
+            animation: winPulse 0.8s ease-in-out infinite;
+        }
+
+        @keyframes winPulse {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));
+            }
+            50% {
+                transform: scale(1.2);
+                filter: drop-shadow(0 0 20px rgba(255, 215, 0, 1));
+            }
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s;
+        }
+
+        .footer a:hover {
+            border-bottom-color: white;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 音效按钮动画 */
+        .sound-wave {
+            animation: soundWave 1s ease-in-out infinite;
+        }
+
+        @keyframes soundWave {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .cell {
+                width: 30px;
+                height: 30px;
+            }
+
+            .stone {
+                width: 26px;
+                height: 26px;
+            }
+
+            .control-group {
+                min-width: 100%;
+            }
+
+            .lang-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="lang-selector">
+                <button class="lang-btn" id="langBtn" title="Language / 语言">
+                    <div class="current-lang" id="currentLangFlag">🇨🇳</div>
+                </button>
+                <div class="lang-dropdown" id="langDropdown"></div>
+            </div>
+            <div class="logo">
+                <div class="logo-icon">⚫</div>
+                <h1 data-i18n="title">五子棋对弈系统</h1>
+            </div>
+            <div class="author">Created by 汪步紧 Wang Bujin</div>
+            <p class="subtitle" data-i18n="subtitle">专业智能对战平台</p>
+        </div>
+
+        <div class="info-card">
+            <strong>🎵 欢迎体验：</strong>五子棋是一种策略型棋类游戏，黑白双方轮流落子，先在横、竖、斜任意方向连成五子者获胜。本系统采用智能AI算法，提供三种难度等级供您挑战。
+        </div>
+
+        <div class="controls-panel">
+            <div class="control-row">
+                <div class="control-group">
+                    <label for="boardSize">棋盘规格：</label>
+                    <select id="boardSize">
+                        <option value="9">9×9 (入门级)</option>
+                        <option value="13">13×13 (进阶级)</option>
+                        <option value="15" selected>15×15 (标准级)</option>
+                        <option value="19">19×19 (专业级)</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="difficulty">AI难度：</label>
+                    <select id="difficulty">
+                        <option value="1">Level 1 - 简单</option>
+                        <option value="2">Level 2 - 中等</option>
+                        <option value="3" selected>Level 3 - 困难</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <div class="button-group">
+                    <button class="btn-primary" id="newGame">🎮 新游戏</button>
+                    <button class="btn-secondary" id="undo">↩️ 悔棋</button>
+                    <button class="btn-sound" id="soundToggle" title="Sound / 音效">🔊</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="status" id="status">黑棋先手，请落子</div>
+            <div class="board-wrapper">
+                <div class="board-container">
+                    <div id="board"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-label">总步数</div>
+                <div class="stat-value" id="moveCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">玩家胜</div>
+                <div class="stat-value" id="playerWins">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">AI胜</div>
+                <div class="stat-value" id="aiWins">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">平局</div>
+                <div class="stat-value" id="draws">0</div>
+            </div>
+        </div>
+
+        <div class="tips">
+            💡 提示：点击棋盘交叉点落子，连成五子即获胜！
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 汪步紧 · 三宝工作室 · 五子棋对弈系统</p>
+        <p style="margin-top: 5px; opacity: 0.8;">Powered by Advanced AI Algorithm</p>
+    </div>
+
+    <script>
+        // ======== 多语言翻译数据 - 支持前10种语言 ========
+        const translations = {
+            'zh-CN': {
+                name: '简体中文',
+                flag: '🇨🇳',
+                title: '五子棋对弈系统',
+                subtitle: '专业智能对战平台',
+                welcome: '🎵 欢迎体验：',
+                welcomeText: '五子棋是一种策略型棋类游戏，黑白双方轮流落子，先在横、竖、斜任意方向连成五子者获胜。本系统采用智能AI算法，提供三种难度等级供您挑战。',
+                boardSize: '棋盘规格：',
+                difficulty: 'AI难度：',
+                newGame: '🎮 新游戏',
+                undo: '↩️ 悔棋',
+                boardSize9: '9×9 (入门级)',
+                boardSize13: '13×13 (进阶级)',
+                boardSize15: '15×15 (标准级)',
+                boardSize19: '19×19 (专业级)',
+                level1: 'Level 1 - 简单',
+                level2: 'Level 2 - 中等',
+                level3: 'Level 3 - 困难',
+                blackTurn: '黑棋先手，请落子',
+                aiThinking: 'AI思考中',
+                youWin: '🎉 恭喜获胜！',
+                aiWin: '💻 AI获胜',
+                draw: '⚖️ 平局',
+                totalMoves: '总步数',
+                playerWins: '玩家胜',
+                aiWins: 'AI胜',
+                draws: '平局',
+                tip: '💡 提示：点击棋盘交叉点落子，连成五子即获胜！',
+                copyright: '© 2026 汪步紧 · 三宝工作室 · 五子棋对弈系统',
+                powered: 'Powered by Advanced AI Algorithm'
+            },
+            'en': {
+                name: 'English',
+                flag: '🇺🇸',
+                title: 'Gomoku Game System',
+                subtitle: 'Professional AI Battle Platform',
+                welcome: '🎵 Welcome:',
+                welcomeText: 'Gomoku is a strategic board game where black and white players take turns placing stones. The first to form an unbroken line of five stones horizontally, vertically, or diagonally wins. This system features intelligent AI with three difficulty levels.',
+                boardSize: 'Board Size:',
+                difficulty: 'AI Difficulty:',
+                newGame: '🎮 New Game',
+                undo: '↩️ Undo',
+                boardSize9: '9×9 (Beginner)',
+                boardSize13: '13×13 (Intermediate)',
+                boardSize15: '15×15 (Standard)',
+                boardSize19: '19×19 (Professional)',
+                level1: 'Level 1 - Easy',
+                level2: 'Level 2 - Medium',
+                level3: 'Level 3 - Hard',
+                blackTurn: 'Black\'s turn, please place',
+                aiThinking: 'AI thinking',
+                youWin: '🎉 Congratulations!',
+                aiWin: '💻 AI Wins',
+                draw: '⚖️ Draw',
+                totalMoves: 'Total Moves',
+                playerWins: 'Player Wins',
+                aiWins: 'AI Wins',
+                draws: 'Draws',
+                tip: '💡 Tip: Click intersections to place stones. Connect five to win!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · Gomoku System',
+                powered: 'Powered by Advanced AI Algorithm'
+            },
+            'es': {
+                name: 'Español',
+                flag: '🇪🇸',
+                title: 'Sistema de Juego Gomoku',
+                subtitle: 'Plataforma de Combate IA Profesional',
+                welcome: '🎵 Bienvenido:',
+                welcomeText: 'Gomoku es un juego de mesa estratégico donde los jugadores negro y blanco colocan piedras alternativamente. El primero en formar una línea ininterrumpida de cinco piedras horizontal, vertical o diagonalmente gana. Este sistema presenta IA inteligente con tres niveles de dificultad.',
+                boardSize: 'Tamaño del tablero:',
+                difficulty: 'Dificultad IA:',
+                newGame: '🎮 Nuevo juego',
+                undo: '↩️ Deshacer',
+                boardSize9: '9×9 (Principiante)',
+                boardSize13: '13×13 (Intermedio)',
+                boardSize15: '15×15 (Estándar)',
+                boardSize19: '19×19 (Profesional)',
+                level1: 'Nivel 1 - Fácil',
+                level2: 'Nivel 2 - Medio',
+                level3: 'Nivel 3 - Difícil',
+                blackTurn: 'Turno de negras, por favor coloque',
+                aiThinking: 'IA pensando',
+                youWin: '🎉 ¡Felicidades!',
+                aiWin: '💻 IA gana',
+                draw: '⚖️ Empate',
+                totalMoves: 'Movimientos totales',
+                playerWins: 'Victorias jugador',
+                aiWins: 'Victorias IA',
+                draws: 'Empates',
+                tip: '💡 Consejo: Haz clic en las intersecciones para colocar piedras. ¡Conecta cinco para ganar!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · Sistema Gomoku',
+                powered: 'Impulsado por algoritmo IA avanzado'
+            },
+            'fr': {
+                name: 'Français',
+                flag: '🇫🇷',
+                title: 'Système de Gomoku',
+                subtitle: 'Plateforme de Combat IA Professionnelle',
+                welcome: '🎵 Bienvenue:',
+                welcomeText: 'Le Gomoku est un jeu de plateau stratégique où les joueurs noir et blanc placent alternativement des pierres. Le premier à formar una línea ininterrompue de cinq pierres horizontalement, verticalement ou en diagonale gagne. Ce système propose une IA intelligente avec trois niveaux de difficulté.',
+                boardSize: 'Taille du plateau:',
+                difficulty: 'Difficulté IA:',
+                newGame: '🎮 Nouvelle partie',
+                undo: '↩️ Annuler',
+                boardSize9: '9×9 (Débutant)',
+                boardSize13: '13×13 (Intermédiaire)',
+                boardSize15: '15×15 (Standard)',
+                boardSize19: '19×19 (Professionnel)',
+                level1: 'Niveau 1 - Facile',
+                level2: 'Niveau 2 - Moyen',
+                level3: 'Niveau 3 - Difficile',
+                blackTurn: 'Tour des noirs, placez votre pierre',
+                aiThinking: 'IA en réflexion',
+                youWin: '🎉 Félicitations!',
+                aiWin: '💻 L\'IA gagne',
+                draw: '⚖️ Match nul',
+                totalMoves: 'Coups totaux',
+                playerWins: 'Victoires joueur',
+                aiWins: 'Victoires IA',
+                draws: 'Matchs nuls',
+                tip: '💡 Astuce: Cliquez sur les intersections pour placer les pierres. Alignez-en cinco para gagner!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · Système Gomoku',
+                powered: 'Propulsé par algorithme IA avancé'
+            },
+            'de': {
+                name: 'Deutsch',
+                flag: '🇩🇪',
+                title: 'Gomoku-Spielsystem',
+                subtitle: 'Professionelle KI-Kampfplattform',
+                welcome: '🎵 Willkommen:',
+                welcomeText: 'Gomoku est un stratégisches Brettspiel, bei dem schwarze und weiße Spieler abwechselnd Steine platzieren. Der erste, der eine ununterbrochene Linie von fünf Steinen horizontal, vertikal oder diagonal bildet, gewinnt. Dieses System bietet intelligente KI mit drei Schwierigkeitsstufen.',
+                boardSize: 'Brettgröße:',
+                difficulty: 'KI-Schwierigkeit:',
+                newGame: '🎮 Neues Spiel',
+                undo: '↩️ Rückgängig',
+                boardSize9: '9×9 (Anfänger)',
+                boardSize13: '13×13 (Fortgeschritten)',
+                boardSize15: '15×15 (Standard)',
+                boardSize19: '19×19 (Profi)',
+                level1: 'Level 1 - Einfach',
+                level2: 'Level 2 - Mittel',
+                level3: 'Level 3 - Schwer',
+                blackTurn: 'Schwarz am Zug, bitte platzieren',
+                aiThinking: 'KI denkt nach',
+                youWin: '🎉 Glückwunsch!',
+                aiWin: '💻 KI gewinnt',
+                draw: '⚖️ Unentschieden',
+                totalMoves: 'Gesamtzüge',
+                playerWins: 'Spieler gewinnt',
+                aiWins: 'KI gewinnt',
+                draws: 'Unentschieden',
+                tip: '💡 Tipp: Klicken Sie auf Kreuzungen, um Steine zu platzieren. Verbinden Sie fünf zum Sieg!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · Gomoku-System',
+                powered: 'Angetrieben von fortschrittlichem KI-Algorithmus'
+            },
+            'ja': {
+                name: '日本語',
+                flag: '🇯🇵',
+                title: '五目並べ対戦システム',
+                subtitle: 'プロフェッショナルAI対戦プラットフォーム',
+                welcome: '🎵 ようこそ：',
+                welcomeText: '五目並べは戦略的なボードゲームで、黒と白が交互に石を置きます。横、縦、斜めのいずれかの方向に5つ並べた方が勝ちです。本システムは3段階の難易度を持つ知能AIを搭載しています。',
+                boardSize: '盤面サイズ：',
+                difficulty: 'AI難易度：',
+                newGame: '🎮 新しいゲーム',
+                undo: '↩️ 待った',
+                boardSize9: '9×9（初級）',
+                boardSize13: '13×13（中級）',
+                boardSize15: '15×15（標準）',
+                boardSize19: '19×19（上級）',
+                level1: 'レベル1 - 簡単',
+                level2: 'レベル2 - 普通',
+                level3: 'レベル3 - 難しい',
+                blackTurn: '黒の番です、置いてください',
+                aiThinking: 'AI思考中',
+                youWin: '🎉 おめでとうございます！',
+                aiWin: '💻 AIの勝ち',
+                draw: '⚖️ 引き分け',
+                totalMoves: '総手数',
+                playerWins: 'プレイヤー勝利',
+                aiWins: 'AI勝利',
+                draws: '引き分け',
+                tip: '💡 ヒント：交点をクリックして石を置きます。5つ並べれば勝ち！',
+                copyright: '© 2026 Wang Bujin · 三宝工作室 · 五目並べシステム',
+                powered: '高度なAIアルゴリズムを搭載'
+            },
+            'ko': {
+                name: '한국어',
+                flag: '🇰🇷',
+                title: '오목 대전 시스템',
+                subtitle: '전문 AI 대전 플랫폼',
+                welcome: '🎵 환영합니다:',
+                welcomeText: '오목은 흑과 백이 번갈아 돌을 놓는 전략 보드 게임입니다. 가로, 세로, 대각선 중 하나의 방향으로 먼저 5개를 연결하면 승리합니다. 본 시스템은 3단계 난이도의 지능형 AI를 탑재하고 있습니다.',
+                signature: '💫 특징:',
+                signatureText: '새 게임을 시작할 때마다 Wang Bujin의 전용 시그니처 사운드가 재생됩니다 - C-E-G-C 코드로 구성된 아름다운 멜로디로 유창함, 진보, 정확성을 상징합니다.',
+                boardSize: '보드 크기:',
+                difficulty: 'AI 난이도:',
+                newGame: '🎮 새 게임',
+                undo: '↩️ 무르기',
+                boardSize9: '9×9 (초급)',
+                boardSize13: '13×13 (중급)',
+                boardSize15: '15×15 (표준)',
+                boardSize19: '19×19 (전문가)',
+                level1: '레벨 1 - 쉬움',
+                level2: '레벨 2 - 보통',
+                level3: '레벨 3 - 어려움',
+                blackTurn: '흑의 차례입니다, 착수하세요',
+                aiThinking: 'AI 사고 중',
+                youWin: '🎉 축하합니다!',
+                aiWin: '💻 AI 승리',
+                draw: '⚖️ 무승부',
+                totalMoves: '총 수',
+                playerWins: '플레이어 승',
+                aiWins: 'AI 승',
+                draws: '무승부',
+                tip: '💡 팁: 교차점을 클릭하여 돌을 놓습니다. 5개를 연결하면 승리!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · 오목 시스템',
+                powered: '고급 AI 알고리즘 기반'
+            },
+            'ru': {
+                name: 'Русский',
+                flag: '🇷🇺',
+                title: 'Система игры Гомоку',
+                subtitle: 'Профессиональная платформа с ИИ',
+                welcome: '🎵 Добро пожаловать:',
+                welcomeText: 'Гомоку - это стратегическая настольная игра, в которой черные и белые игроки по очереди размещают камни. Побеждает тот, кто первым образует непрерывную линию из пяти камней по горизонтали, вертикали или диагонали. Эта система оснащена интеллектуальным ИИ с тремя уровнями сложности.',
+                signature: '💫 Особенность:',
+                signatureText: 'Каждая новая игра начинается с эксклюзивного звука подписи Wang Bujin - красивая мелодия аккордов C-E-G-C, символизирующая плавность, прогресс и точность в дизайне.',
+                boardSize: 'Размер доски:',
+                difficulty: 'Сложность ИИ:',
+                newGame: '🎮 Новая игра',
+                undo: '↩️ Отмена',
+                boardSize9: '9×9 (Новичок)',
+                boardSize13: '13×13 (Средний)',
+                boardSize15: '15×15 (Стандарт)',
+                boardSize19: '19×19 (Профессионал)',
+                level1: 'Уровень 1 - Легкий',
+                level2: 'Уровень 2 - Средний',
+                level3: 'Уровень 3 - Сложный',
+                blackTurn: 'Ход черных, поставьте камень',
+                aiThinking: 'ИИ думает',
+                youWin: '🎉 Поздравляем!',
+                aiWin: '💻 ИИ выиграл',
+                draw: '⚖️ Ничья',
+                totalMoves: 'Всего ходов',
+                playerWins: 'Побед игрока',
+                aiWins: 'Побед ИИ',
+                draws: 'Ничьих',
+                tip: '💡 Совет: Нажимайте на пересечения, чтобы ставить камни. Соедините пять, чтобы выиграть!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · Система Гомоку',
+                powered: 'На основе продвинутого алгоритма ИИ'
+            },
+            'pt': {
+                name: 'Português',
+                flag: '🇵🇹',
+                title: 'Sistema de Jogo Gomoku',
+                subtitle: 'Plataforma de Batalha IA Profissional',
+                welcome: '🎵 Bem-vindo:',
+                welcomeText: 'Gomoku é um jogo de tabuleiro estratégico onde jogadores preto e branco colocam pedras alternadamente. O primeiro a formar uma linha ininterrupta de cinco pedras horizontal, vertical ou diagonalmente vence. Este sistema apresenta IA inteligente com três níveis de dificuldade.',
+                signature: '💫 Assinatura:',
+                signatureText: 'Cada novo jogo começa com o som de assinatura exclusivo de Wang Bujin - uma bela melodia de acordes C-E-G-C simbolizando fluência, progresso e precisão no design.',
+                boardSize: 'Tamanho do tabuleiro:',
+                difficulty: 'Dificuldade IA:',
+                newGame: '🎮 Novo jogo',
+                undo: '↩️ Desfazer',
+                boardSize9: '9×9 (Iniciante)',
+                boardSize13: '13×13 (Intermediário)',
+                boardSize15: '15×15 (Padrão)',
+                boardSize19: '19×19 (Profissional)',
+                level1: 'Nível 1 - Fácil',
+                level2: 'Nível 2 - Médio',
+                level3: 'Nível 3 - Difícil',
+                blackTurn: 'Vez das pretas, por favor coloque',
+                aiThinking: 'IA pensando',
+                youWin: '🎉 Parabéns!',
+                aiWin: '💻 IA vence',
+                draw: '⚖️ Empate',
+                totalMoves: 'Movimentos totais',
+                playerWins: 'Vitórias jogador',
+                aiWins: 'Vitórias IA',
+                draws: 'Empates',
+                tip: '💡 Dica: Clique nas interseções para colocar pedras. Conecte cinco para vencer!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · Sistema Gomoku',
+                powered: 'Alimentado por algoritmo IA avançado'
+            },
+            'ar': {
+                name: 'العربية',
+                flag: '🇸🇦',
+                title: 'نظام لعبة غوموكو',
+                subtitle: 'منصة قتال ذكاء اصطناعي محترفة',
+                welcome: '🎵 مرحباً:',
+                welcomeText: 'غوموكو هي لعبة لوحية استراتيجية حيث يضع اللاعبون الأسود والأبيض الحجارة بالتبادل. يفوز أول من يشكل خطاً متصلاً من خمس حجارات أفقياً أو عمودياً أو قطرياً. يتميز هذا النظام بذكاء اصطناعي ذكي بثلاث مستويات صعوبة.',
+                signature: '💫 مميز:',
+                signatureText: 'تبدأ كل لعبة جديدة بصوت توقيع حصري لـ Wang Bujin - لحن جميل من أوتار C-E-G-C يرمز للسلاسة والتقدم والدقة في التصميم.',
+                boardSize: 'حجم اللوحة:',
+                difficulty: 'صعوبة الذكاء الاصطناعي:',
+                newGame: '🎮 لعبة جديدة',
+                undo: '↩️ تراجع',
+                boardSize9: '9×9 (مبتدئ)',
+                boardSize13: '13×13 (متوسط)',
+                boardSize15: '15×15 (قياسي)',
+                boardSize19: '19×19 (محترف)',
+                level1: 'المستوى 1 - سهل',
+                level2: 'المستوى 2 - متوسط',
+                level3: 'المستوى 3 - صعب',
+                blackTurn: 'دور الأسود، يرجى وضع',
+                aiThinking: 'الذكاء الاصطناعي يفكر',
+                youWin: '🎉 تهانينا!',
+                aiWin: '💻 فوز الذكاء الاصطناعي',
+                draw: '⚖️ تعادل',
+                totalMoves: 'إجمالي الحركات',
+                playerWins: 'انتصارات اللاعب',
+                aiWins: 'انتصارات الذكاء الاصطناعي',
+                draws: 'التعادل',
+                tip: '💡 نصيحة: انقر على التقاطعات لوضع الحجارة. صل خمسة للفوز!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · نظام غوموكو',
+                powered: 'مدعوم بخوارزمية ذكاء اصطناعي متقدمة'
+            },
+            'hi': {
+                name: 'हिन्दी',
+                flag: '🇮🇳',
+                title: 'गोमोकु गेम सिस्टम',
+                subtitle: 'पेशेवर AI युद्ध मंच',
+                welcome: '🎵 स्वागत है:',
+                welcomeText: 'गोमोकु एक रणनीतिक बोर्ड गेम है जहां काले और सफेद खिलाड़ी बारी-बारी से पत्थर रखते हैं। जो पहले क्षैतिज, लंबवत या विकर्ण रूप से पांच पत्थरों की एक अटूट रेखा बनाता है, वह जीत जाता है। इस सिस्टम में तीन कठिनाई स्तरों के साथ बुद्धिमान AI है।',
+
+                boardSize: 'बोर्ड का आकार:',
+                difficulty: 'AI कठिनाई:',
+                newGame: '🎮 नया खेल',
+                undo: '↩️ पूर्ववत करें',
+                boardSize9: '9×9 (शुरुआती)',
+                boardSize13: '13×13 (मध्यवर्ती)',
+                boardSize15: '15×15 (मानक)',
+                boardSize19: '19×19 (पेशेवर)',
+                level1: 'स्तर 1 - आसान',
+                level2: 'स्तर 2 - मध्यम',
+                level3: 'स्तर 3 - कठिन',
+                blackTurn: 'काले की बारी, कृपया रखें',
+                aiThinking: 'AI सोच रहा है',
+                youWin: '🎉 बधाई हो!',
+                aiWin: '💻 AI जीता',
+                draw: '⚖️ ड्रा',
+                totalMoves: 'कुल चालें',
+                playerWins: 'खिलाड़ी जीत',
+                aiWins: 'AI जीत',
+                draws: 'ड्रा',
+                tip: '💡 सुझाव: पत्थर रखने के लिए चौराहों पर क्लिक करें। जीतने के लिए पांच जोड़ें!',
+                copyright: '© 2026 Wang Bujin · SanBao Studio · गोमोकु सिस्टम',
+                powered: 'उन्नत AI एल्गोरिदम द्वारा संचालित'
+            }
+        };
+
+        // ======== 当前语言 ========
+        let currentLang = 'zh-CN';
+
+        // ======== 音效系统 ========
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+        let soundEnabled = true;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            switch(type) {
+                case 'place':
+                    oscillator.frequency.value = 880;
+                    oscillator.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.08);
+                    break;
+                
+                case 'win':
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.value = 523.25;
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+                    oscillator.stop(audioCtx.currentTime + 0.6);
+                    
+                    setTimeout(() => {
+                        const chord = audioCtx.createOscillator();
+                        const chordGain = audioCtx.createGain();
+                        chord.connect(chordGain);
+                        chordGain.connect(audioCtx.destination);
+                        chord.frequency.value = 659.25;
+                        chordGain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                        chordGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                        chord.start(audioCtx.currentTime);
+                        chord.stop(audioCtx.currentTime + 0.4);
+                    }, 100);
+                    break;
+                    
+                case 'click':
+                    oscillator.type = 'square';
+                    oscillator.frequency.value = 1200;
+                    gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.04);
+                    break;
+            }
+        }
+
+        // ======== 游戏状态 ========
+        const EMPTY = 0, BLACK = 1, WHITE = 2;
+        let BOARD_SIZE = 15;
+        let difficulty = 3;
+        let grid = [];
+        let history = [];
+        let gameOver = false;
+        let playerTurn = true;
+        let thinking = false;
+        
+        // 统计数据
+        let stats = {
+            playerWins: 0,
+            aiWins: 0,
+            draws: 0
+        };
+
+        // 创建粒子背景
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // ======== 初始化游戏 ========
+        function initGame() {
+            grid = Array.from({length: BOARD_SIZE}, () => Array(BOARD_SIZE).fill(EMPTY));
+            history = [];
+            gameOver = false;
+            playerTurn = true;
+            thinking = false;
+            drawBoard();
+            updateStatus('黑棋先手，请落子');
+            updateStats();
+        }
+
+        // ======== 棋盘绘制 ========
+        function drawBoard() {
+            const boardDiv = document.getElementById('board');
+            boardDiv.innerHTML = '';
+            boardDiv.style.gridTemplateColumns = `repeat(${BOARD_SIZE}, 38px)`;
+            
+            // 获取最后一步的位置
+            const lastMove = history.length > 0 ? history[history.length - 1] : null;
+            
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                for (let j = 0; j < BOARD_SIZE; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.onclick = () => playerMove(i, j);
+                    cell.title = `${String.fromCharCode(65 + j)}${i + 1}`;
+                    
+                    if (grid[i][j] !== EMPTY) {
+                        const stone = document.createElement('div');
+                        stone.className = grid[i][j] === BLACK ? 'stone black' : 'stone white';
+                        
+                        // 标记最后一步
+                        if (lastMove && lastMove.r === i && lastMove.c === j) {
+                            stone.classList.add('last-move');
+                        }
+                        
+                        cell.appendChild(stone);
+                        cell.classList.add('occupied');
+                    }
+                    
+                    boardDiv.appendChild(cell);
+                }
+            }
+            
+            // 添加坐标标签
+            updateCoordinateLabels();
+        }
+
+        // 更新坐标标签
+        function updateCoordinateLabels() {
+            const container = document.querySelector('.board-container');
+            if (!container) return;
+            
+            // 移除旧标签
+            const oldTop = container.querySelector('.coord-labels-top');
+            const oldLeft = container.querySelector('.coord-labels-left');
+            if (oldTop) oldTop.remove();
+            if (oldLeft) oldLeft.remove();
+            
+            // 添加顶部标签（A, B, C...）
+            const topLabels = document.createElement('div');
+            topLabels.className = 'coord-labels-top';
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                const label = document.createElement('div');
+                label.className = 'coord-label';
+                label.textContent = String.fromCharCode(65 + i);
+                topLabels.appendChild(label);
+            }
+            container.appendChild(topLabels);
+            
+            // 添加左侧标签（1, 2, 3...）
+            const leftLabels = document.createElement('div');
+            leftLabels.className = 'coord-labels-left';
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                const label = document.createElement('div');
+                label.className = 'coord-label';
+                label.textContent = i + 1;
+                leftLabels.appendChild(label);
+            }
+            container.appendChild(leftLabels);
+        }
+
+        // ======== 游戏逻辑 ========
+        function placeStone(r, c, color) {
+            grid[r][c] = color;
+            history.push({r, c, color});
+        }
+
+        function checkWin(r, c, color) {
+            const directions = [[0,1],[1,0],[1,1],[1,-1]];
+            for (const [dr, dc] of directions) {
+                let count = 1;
+                for (let i = 1; i < 5; i++) {
+                    const nr = r + dr * i, nc = c + dc * i;
+                    if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || grid[nr][nc] !== color) break;
+                    count++;
+                }
+                for (let i = 1; i < 5; i++) {
+                    const nr = r - dr * i, nc = c - dc * i;
+                    if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE || grid[nr][nc] !== color) break;
+                    count++;
+                }
+                if (count >= 5) return true;
+            }
+            return false;
+        }
+
+        function isBoardFull() {
+            return history.length >= BOARD_SIZE * BOARD_SIZE;
+        }
+
+        // ======== 高亮获胜棋子 ========
+        function highlightWin(r, c, color) {
+            const directions = [{dr: 0, dc: 1}, {dr: 1, dc: 0}, {dr: 1, dc: 1}, {dr: 1, dc: -1}];
+
+            for (let dir of directions) {
+                let stones = [{row: r, col: c}];
+                let cr = r + dir.dr, cc = c + dir.dc;
+                while (cr >= 0 && cr < BOARD_SIZE && cc >= 0 && cc < BOARD_SIZE && grid[cr][cc] === color) {
+                    stones.push({row: cr, col: cc});
+                    cr += dir.dr;
+                    cc += dir.dc;
+                }
+                cr = r - dir.dr;
+                cc = c - dir.dc;
+                while (cr >= 0 && cr < BOARD_SIZE && cc >= 0 && cc < BOARD_SIZE && grid[cr][cc] === color) {
+                    stones.push({row: cr, col: cc});
+                    cr -= dir.dr;
+                    cc -= dir.dc;
+                }
+
+                if (stones.length >= 5) {
+                    stones.forEach(s => {
+                        const cell = document.querySelector(`[data-row="${s.row}"][data-col="${s.col}"]`);
+                        const stone = cell.querySelector('.stone');
+                        if (stone) stone.classList.add('winning');
+                    });
+                    break;
+                }
+            }
+        }
+
+        // ======== AI引擎 - Minimax + Alpha-Beta剪枝（从18号文件导入） ========
+        const SCORE = {
+            FIVE: 1000000,
+            OPEN_FOUR: 50000,
+            FOUR: 5000,
+            OPEN_THREE: 3000,
+            THREE: 500,
+            OPEN_TWO: 200,
+            TWO: 50,
+            ONE: 10
+        };
+
+        function evaluateLine(cells) {
+            let score = 0;
+            const len = cells.length;
+            let i = 0;
+
+            while (i < len) {
+                if (cells[i] === EMPTY) { i++; continue; }
+                const color = cells[i];
+                let count = 0;
+                const start = i;
+                while (i < len && cells[i] === color) { count++; i++; }
+                const openLeft = (start > 0 && cells[start - 1] === EMPTY) ? 1 : 0;
+                const openRight = (i < len && cells[i] === EMPTY) ? 1 : 0;
+                const openEnds = openLeft + openRight;
+
+                if (openEnds === 0 && count < 5) continue;
+
+                let s = 0;
+                if (count >= 5) s = SCORE.FIVE;
+                else if (count === 4) s = openEnds === 2 ? SCORE.OPEN_FOUR : (openEnds === 1 ? SCORE.FOUR : 0);
+                else if (count === 3) s = openEnds === 2 ? SCORE.OPEN_THREE : (openEnds === 1 ? SCORE.THREE : 0);
+                else if (count === 2) s = openEnds === 2 ? SCORE.OPEN_TWO : (openEnds === 1 ? SCORE.TWO : 0);
+                else if (count === 1) s = openEnds === 2 ? SCORE.ONE : 0;
+
+                if (color === WHITE) score += s;
+                else score -= s;
+            }
+            return score;
+        }
+
+        function evaluate() {
+            let total = 0;
+            const dirs = [
+                {dr: 0, dc: 1},
+                {dr: 1, dc: 0},
+                {dr: 1, dc: 1},
+                {dr: 1, dc: -1}
+            ];
+
+            for (const {dr, dc} of dirs) {
+                const visited = new Set();
+                for (let r = 0; r < BOARD_SIZE; r++) {
+                    for (let c = 0; c < BOARD_SIZE; c++) {
+                        let sr = r, sc = c;
+                        while (sr - dr >= 0 && sr - dr < BOARD_SIZE && sc - dc >= 0 && sc - dc < BOARD_SIZE) {
+                            sr -= dr; sc -= dc;
+                        }
+                        const key = sr * BOARD_SIZE + sc;
+                        if (visited.has(key)) continue;
+                        visited.add(key);
+
+                        const line = [];
+                        let cr = sr, cc = sc;
+                        while (cr >= 0 && cr < BOARD_SIZE && cc >= 0 && cc < BOARD_SIZE) {
+                            line.push(grid[cr][cc]);
+                            cr += dr; cc += dc;
+                        }
+                        if (line.length >= 5) {
+                            total += evaluateLine(line);
+                        }
+                    }
+                }
+            }
+            return total;
+        }
+
+        function getCandidates() {
+            const candidates = [];
+            const checked = new Set();
+            const range = 2;
+
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    if (grid[r][c] !== EMPTY) {
+                        for (let dr = -range; dr <= range; dr++) {
+                            for (let dc = -range; dc <= range; dc++) {
+                                const nr = r + dr, nc = c + dc;
+                                if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) continue;
+                                if (grid[nr][nc] !== EMPTY) continue;
+                                const key = nr * BOARD_SIZE + nc;
+                                if (checked.has(key)) continue;
+                                checked.add(key);
+                                candidates.push([nr, nc]);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (candidates.length === 0) {
+                const mid = Math.floor(BOARD_SIZE / 2);
+                candidates.push([mid, mid]);
+            }
+            return candidates;
+        }
+
+        function scoreMoveQuick(r, c, color) {
+            grid[r][c] = color;
+            let s = 0;
+            const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+            for (const [dr, dc] of dirs) {
+                let count = 1, openEnds = 0;
+                for (let i = 1; i <= 4; i++) {
+                    const nr = r + dr*i, nc = c + dc*i;
+                    if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                    if (grid[nr][nc] === color) count++;
+                    else { if (grid[nr][nc] === EMPTY) openEnds++; break; }
+                }
+                for (let i = 1; i <= 4; i++) {
+                    const nr = r - dr*i, nc = c - dc*i;
+                    if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
+                    if (grid[nr][nc] === color) count++;
+                    else { if (grid[nr][nc] === EMPTY) openEnds++; break; }
+                }
+                if (count >= 5) s += 100000;
+                else if (count === 4 && openEnds >= 1) s += 10000;
+                else if (count === 3 && openEnds === 2) s += 5000;
+                else if (count === 3 && openEnds === 1) s += 500;
+                else if (count === 2 && openEnds === 2) s += 200;
+                else s += count * 10;
+            }
+            grid[r][c] = EMPTY;
+            return s;
+        }
+
+        function minimax(depth, alpha, beta, isMaximizing) {
+            if (depth === 0) return evaluate();
+
+            const candidates = getCandidates();
+            if (candidates.length === 0) return evaluate();
+
+            const color = isMaximizing ? WHITE : BLACK;
+            const opp = isMaximizing ? BLACK : WHITE;
+            candidates.sort((a, b) => {
+                const sa = scoreMoveQuick(a[0], a[1], color) + scoreMoveQuick(a[0], a[1], opp) * 0.9;
+                const sb = scoreMoveQuick(b[0], b[1], color) + scoreMoveQuick(b[0], b[1], opp) * 0.9;
+                return sb - sa;
+            });
+
+            const maxCandidates = depth >= 3 ? 8 : (depth >= 2 ? 12 : 15);
+            const limited = candidates.slice(0, maxCandidates);
+
+            if (isMaximizing) {
+                let maxEval = -Infinity;
+                for (const [r, c] of limited) {
+                    grid[r][c] = WHITE;
+                    if (checkWin(r, c, WHITE)) { grid[r][c] = EMPTY; return SCORE.FIVE; }
+                    const val = minimax(depth - 1, alpha, beta, false);
+                    grid[r][c] = EMPTY;
+                    maxEval = Math.max(maxEval, val);
+                    alpha = Math.max(alpha, val);
+                    if (beta <= alpha) break;
+                }
+                return maxEval;
+            } else {
+                let minEval = Infinity;
+                for (const [r, c] of limited) {
+                    grid[r][c] = BLACK;
+                    if (checkWin(r, c, BLACK)) { grid[r][c] = EMPTY; return -SCORE.FIVE; }
+                    const val = minimax(depth - 1, alpha, beta, true);
+                    grid[r][c] = EMPTY;
+                    minEval = Math.min(minEval, val);
+                    beta = Math.min(beta, val);
+                    if (beta <= alpha) break;
+                }
+                return minEval;
+            }
+        }
+
+        function aiMove() {
+            thinking = true;
+            updateStatus('AI思考中<span class="loading"></span>');
+
+            setTimeout(() => {
+                const candidates = getCandidates();
+
+                // 检查AI能否直接获胜
+                for (const [r, c] of candidates) {
+                    grid[r][c] = WHITE;
+                    if (checkWin(r, c, WHITE)) {
+                        placeStone(r, c, WHITE);
+                        drawBoard();
+                        gameOver = true;
+                        thinking = false;
+                        stats.aiWins++;
+                        updateStats();
+                        updateStatus('💻 AI获胜！');
+                        highlightWin(r, c, WHITE);
+                        playSound('win');
+                        return;
+                    }
+                    grid[r][c] = EMPTY;
+                }
+
+                // 检查是否必须防守
+                for (const [r, c] of candidates) {
+                    grid[r][c] = BLACK;
+                    if (checkWin(r, c, BLACK)) {
+                        grid[r][c] = WHITE;
+                        placeStone(r, c, WHITE);
+                        drawBoard();
+                        thinking = false;
+                        playerTurn = true;
+                        updateStats();
+                        updateStatus('黑棋先手，请落子');
+                        playSound('place');
+                        return;
+                    }
+                    grid[r][c] = EMPTY;
+                }
+
+                // Minimax搜索
+                const searchDepth = difficulty === 1 ? 1 : (difficulty === 2 ? 2 : 4);
+
+                candidates.sort((a, b) => {
+                    const sa = scoreMoveQuick(a[0], a[1], WHITE) + scoreMoveQuick(a[0], a[1], BLACK) * 0.9;
+                    const sb = scoreMoveQuick(b[0], b[1], WHITE) + scoreMoveQuick(b[0], b[1], BLACK) * 0.9;
+                    return sb - sa;
+                });
+
+                const topCandidates = candidates.slice(0, difficulty === 1 ? 5 : (difficulty === 2 ? 12 : 20));
+
+                let bestScore = -Infinity;
+                let bestMove = topCandidates[0];
+
+                for (const [r, c] of topCandidates) {
+                    grid[r][c] = WHITE;
+                    const score = minimax(searchDepth, -Infinity, Infinity, false);
+                    grid[r][c] = EMPTY;
+
+                    const noise = difficulty === 1 ? (Math.random() - 0.5) * 1000 : 0;
+
+                    if (score + noise > bestScore) {
+                        bestScore = score + noise;
+                        bestMove = [r, c];
+                    }
+                }
+
+                const [br, bc] = bestMove;
+                placeStone(br, bc, WHITE);
+                playSound('place');
+                drawBoard();
+
+                if (checkWin(br, bc, WHITE)) {
+                    gameOver = true;
+                    thinking = false;
+                    stats.aiWins++;
+                    updateStats();
+                    updateStatus('💻 AI获胜！');
+                    highlightWin(br, bc, WHITE);
+                    playSound('win');
+                    return;
+                }
+
+                if (isBoardFull()) {
+                    gameOver = true;
+                    thinking = false;
+                    stats.draws++;
+                    updateStats();
+                    updateStatus('⚖️ 平局！');
+                    return;
+                }
+
+                thinking = false;
+                playerTurn = true;
+                updateStats();
+                updateStatus('黑棋先手，请落子');
+            }, difficulty === 3 ? 600 : difficulty === 2 ? 400 : 200);
+        }
+
+        // ======== 玩家移动 ========
+        function playerMove(row, col) {
+            if (gameOver || !playerTurn || thinking || grid[row][col] !== EMPTY) {
+                return;
+            }
+
+            playSound('place');
+            placeStone(row, col, BLACK);
+            drawBoard();
+
+            if (checkWin(row, col, BLACK)) {
+                gameOver = true;
+                stats.playerWins++;
+                updateStats();
+                updateStatus('🎉 恭喜获胜！');
+                highlightWin(row, col, BLACK);
+                playSound('win');
+                return;
+            }
+
+            if (isBoardFull()) {
+                gameOver = true;
+                stats.draws++;
+                updateStats();
+                updateStatus('⚖️ 平局！');
+                return;
+            }
+
+            playerTurn = false;
+            aiMove();
+        }
+
+        // ======== 悔棋功能 ========
+        function undoMove() {
+            if (history.length < 2 || gameOver || thinking) return;
+
+            playSound('click');
+            const aiLast = history.pop();
+            grid[aiLast.r][aiLast.c] = EMPTY;
+            const playerLast = history.pop();
+            grid[playerLast.r][playerLast.c] = EMPTY;
+            playerTurn = true;
+            drawBoard();
+            updateStats();
+            updateStatus('已悔棋，请落子');
+        }
+
+        // ======== 更新状态和统计 ========
+        function updateStatus(msg) {
+            document.getElementById('status').innerHTML = msg;
+        }
+
+        function updateStats() {
+            document.getElementById('moveCount').textContent = history.length;
+            document.getElementById('playerWins').textContent = stats.playerWins;
+            document.getElementById('aiWins').textContent = stats.aiWins;
+            document.getElementById('draws').textContent = stats.draws;
+        }
+
+        // ======== 多语言功能 ========
+        function initLanguageSelector() {
+            const dropdown = document.getElementById('langDropdown');
+            const langBtn = document.getElementById('langBtn');
+            
+            Object.keys(translations).forEach(lang => {
+                const option = document.createElement('div');
+                option.className = 'lang-option';
+                if (lang === currentLang) option.classList.add('active');
+                option.innerHTML = `
+                    <span class="lang-flag">${translations[lang].flag}</span>
+                    <span class="lang-name">${translations[lang].name}</span>
+                `;
+                option.onclick = () => {
+                    changeLang(lang);
+                    dropdown.classList.remove('show');
+                };
+                dropdown.appendChild(option);
+            });
+            
+            langBtn.onclick = (e) => {
+                e.stopPropagation();
+                dropdown.classList.toggle('show');
+                playSound('click');
+            };
+            
+            document.addEventListener('click', () => {
+                dropdown.classList.remove('show');
+            });
+        }
+
+        // 更新当前语言标志
+        function updateCurrentLangFlag() {
+            const currentLangFlag = document.getElementById('currentLangFlag');
+            currentLangFlag.textContent = translations[currentLang].flag;
+            
+            // 更新按钮的标题
+            document.getElementById('langBtn').title = `Language / 语言 (${translations[currentLang].name})`;
+        }
+
+        function changeLang(lang) {
+            currentLang = lang;
+            updateCurrentLangFlag();
+            updateUI();
+            
+            document.querySelectorAll('.lang-option').forEach((opt, idx) => {
+                opt.classList.remove('active');
+                if (Object.keys(translations)[idx] === lang) {
+                    opt.classList.add('active');
+                }
+            });
+        }
+
+        function updateUI() {
+            const t = translations[currentLang];
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+            
+            document.querySelector('.info-card').innerHTML = `
+                <strong>${t.welcome}</strong>${t.welcomeText}
+            `;
+            
+            document.querySelector('label[for="boardSize"]').textContent = t.boardSize;
+            document.querySelector('label[for="difficulty"]').textContent = t.difficulty;
+            
+            document.getElementById('newGame').innerHTML = t.newGame;
+            document.getElementById('undo').innerHTML = t.undo;
+            
+            const sizeOptions = document.querySelectorAll('#boardSize option');
+            sizeOptions[0].textContent = t.boardSize9;
+            sizeOptions[1].textContent = t.boardSize13;
+            sizeOptions[2].textContent = t.boardSize15;
+            sizeOptions[3].textContent = t.boardSize19;
+            
+            const diffOptions = document.querySelectorAll('#difficulty option');
+            diffOptions[0].textContent = t.level1;
+            diffOptions[1].textContent = t.level2;
+            diffOptions[2].textContent = t.level3;
+            
+            if (!gameOver && !thinking) {
+                updateStatus(t.blackTurn);
+            }
+            
+            document.querySelectorAll('.stat-label')[0].textContent = t.totalMoves;
+            document.querySelectorAll('.stat-label')[1].textContent = t.playerWins;
+            document.querySelectorAll('.stat-label')[2].textContent = t.aiWins;
+            document.querySelectorAll('.stat-label')[3].textContent = t.draws;
+            
+            document.querySelector('.tips').innerHTML = t.tip;
+            
+            document.querySelector('.footer').innerHTML = `
+                <p>${t.copyright}</p>
+                <p style="margin-top: 5px; opacity: 0.8;">${t.powered}</p>
+            `;
+        }
+
+        // ======== 事件监听 ========
+        document.getElementById('newGame').onclick = function() {
+            playSound('click');
+            initGame();
+        };
+
+        document.getElementById('undo').onclick = undoMove;
+
+        document.getElementById('soundToggle').onclick = function() {
+            soundEnabled = !soundEnabled;
+            this.innerHTML = soundEnabled ? '🔊' : '🔇';
+            this.classList.toggle('sound-wave', soundEnabled);
+            playSound('click');
+        };
+
+        document.getElementById('boardSize').addEventListener('change', function(e) {
+            playSound('click');
+            BOARD_SIZE = parseInt(e.target.value);
+            initGame();
+        });
+
+        document.getElementById('difficulty').addEventListener('change', function(e) {
+            playSound('click');
+            difficulty = parseInt(e.target.value);
+        });
+
+        // ======== 初始化 ========
+        createParticles();
+        initLanguageSelector();
+        updateCurrentLangFlag(); // 初始化当前语言标志
+        initGame();
+    </script>
+</body>
+</html>
